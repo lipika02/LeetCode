@@ -1,0 +1,25 @@
+// Title: Smallest String With Swaps
+            // Difficulty: Medium
+            // Language: Python3
+            // Link: https://leetcode.com/problems/smallest-string-with-swaps/
+
+        if self.rank[x] < self.rank[y]:
+            x, y = y, x
+        self.parent[y] = x  # lower tree goes under the higher one
+        if self.rank[x] == self.rank[y]:
+            self.rank[x] += 1
+
+
+class Solution:
+    def smallestStringWithSwaps(self, s: str, pairs: list[list[int]]) -> str:
+        dsu = DSU(len(s))
+        for x, y in pairs:
+            dsu.union(x, y)
+
+        root = list(map(dsu.find, range(len(s))))  # root[i]: the root of i's group
+        letters = defaultdict(list)  # letters[root]: the letters of its group
+        for r, ch in zip(root, s):
+            letters[r].append(ch)
+        for chars in letters.values():
+            chars.sort(reverse=True)  # the smallest letter ends on top
+        return ''.join(letters[r].pop() for r in root)
